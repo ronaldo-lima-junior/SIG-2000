@@ -43,13 +43,18 @@ begin
    try
       try
          Query := NewQuery;
+         Query.Connection.StartTransaction;
          Query.SQL.Text := SQL_BASE;
          Customer.Id := getId;
          Query.ParamByName('ID').AsInteger := Customer.Id;
          Query.ParamByName('COD_PORTAL').AsInteger := Customer.PortalId;
          Query.ParamByName('NOME').AsString := Customer.Name;
          Query.ExecSQL;
+         Query.Connection.Commit;
       except
+         if (Assigned(Query)) and (Query.Connection.InTransaction) then
+            Query.Connection.Rollback;
+
          raise;
       end;
    finally
@@ -73,6 +78,7 @@ begin
    Query := nil;
    try
       Query := NewQuery;
+      Query.Connection.StartTransaction;
       Query.SQL.Text := SQL_BASE;
       Query.ParamByName('ID').AsInteger := id;
       Query.ExecSQL;
@@ -86,7 +92,7 @@ end;
 
 function TCustomerRepository.getById(const id: Integer): TCustomer;
 begin
-
+   Result := nil;
 end;
 
 function TCustomerRepository.getByPortalId(const Customer: TCustomer): TCustomer;
@@ -183,6 +189,7 @@ begin
          end;
       except
          FreeAndNil(Result);
+
          raise;
       end;
    finally
@@ -201,6 +208,7 @@ begin
    Query := nil;
    try
       Query := NewQuery;
+      Query.Connection.StartTransaction;
       Query.SQL.Text := SQL_BASE;
       Query.ParamByName('COD_PORTAL').AsInteger := Customer.PortalId;
       Query.ParamByName('NOME').AsString := Customer.Name;

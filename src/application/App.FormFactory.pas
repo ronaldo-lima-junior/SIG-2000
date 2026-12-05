@@ -34,7 +34,7 @@ class procedure TFormFactory.OpenProducts;
 var
    Form: TfrmProducts;
 begin
-   Form := TfrmProducts.Create(TAppCompositionRoot.createProductService);
+   Form := TfrmProducts.Create(TAppCompositionRoot.createProductService, TAppCompositionRoot.createInventoryMovement);
 
    Form.Show;
    Form.BringToFront;

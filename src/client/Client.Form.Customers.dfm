@@ -10,7 +10,6 @@ inherited frmCustomers: TfrmCustomers
   end
   inherited pcMain: TPageControl
     Width = 556
-    ActivePage = tsDetails
     ExplicitWidth = 556
     inherited tsMain: TTabSheet
       ExplicitLeft = 4
@@ -154,8 +153,6 @@ inherited frmCustomers: TfrmCustomers
       inherited gbData: TGroupBox
         Width = 538
         Height = 90
-        ExplicitLeft = 5
-        ExplicitTop = 3
         ExplicitWidth = 538
         ExplicitHeight = 90
         object lblId: TLabel

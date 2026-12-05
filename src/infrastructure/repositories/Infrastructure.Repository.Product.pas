@@ -25,6 +25,7 @@ type
       procedure add(Product: TProduct);
       procedure update(const Product: TProduct);
       function getByPortalId(const Product: TProduct): TProduct;
+      function getById(const id: Integer): TProduct;
 
       constructor Create(const connection: IDatabaseConnection);
    end;
@@ -45,6 +46,7 @@ begin
       try
          Query := NewQuery;
          Query.SQL.Text := SQL_BASE;
+         Query.Connection.StartTransaction;
          Product.Id := getId;
          Query.ParamByName('ID').AsInteger := Product.Id;
          Query.ParamByName('COD_PORTAL').AsInteger := Product.PortalId;
@@ -52,6 +54,9 @@ begin
          Query.ExecSQL;
          Query.Connection.Commit;
       except
+         if (Assigned(Query)) and (Query.Connection.InTransaction) then
+            Query.Connection.Rollback;
+
          raise;
       end;
    finally
@@ -76,11 +81,57 @@ begin
    try
       try
          Query := NewQuery;
+         Query.Connection.StartTransaction;
          Query.SQL.Text := SQL_BASE;
          Query.ParamByName('ID').AsInteger := id;
          Query.ExecSQL;
          Query.Connection.Commit;
       except
+         if (Assigned(Query)) and (Query.Connection.InTransaction) then
+            Query.Connection.Rollback;
+
+         raise;
+      end;
+   finally
+      if Assigned(Query) then
+         FreeAndNil(Query);
+
+   end;
+end;
+
+function TProductRepository.getById(const id: Integer): TProduct;
+const
+   SQL_BASE: string = 'select A.ID, A.COD_PORTAL, A.DESCRICAO, coalesce(B.QTD_FISICA, 0) QTD_FISICA, '+
+                     'coalesce(B.QTD_RESERVADA, 0) QTD_RESERVADA, coalesce(B.QTD_FISICA, 0) - coalesce(B.QTD_RESERVADA, 0) DISPONIVEL '+
+                     'from PRODUTO A '+
+                     'left join ESTOQUE B on B.PRODUTO_ID = A.ID  '+
+                     'where A.ID = :ID ';
+var
+   Query: TFDQuery;
+begin
+   Result := nil;
+   Query := nil;
+   try
+      try
+         Query := NewQuery;
+         Query.SQL.Text := SQL_BASE;
+         Query.ParamByName('ID').AsInteger := id;
+         Query.Open;
+         while not Query.Eof do
+         begin
+            Result := TProduct.Create;
+            Result.Id := Query.FieldByName('ID').AsInteger;
+            Result.Description := Query.FieldByName('DESCRICAO').AsString;
+            Result.PortalId := Query.FieldByName('COD_PORTAL').AsInteger;
+            Result.Quantity := Query.FieldByName('QTD_FISICA').AsInteger;
+            Result.ReservedQuantity := Query.FieldByName('QTD_RESERVADA').AsInteger;
+            Result.AvailableQuantity := Query.FieldByName('DISPONIVEL').AsInteger;
+            Query.Next;
+         end;
+      except
+         if Assigned(Result) then
+            FreeAndNil(Result);
+
          raise;
       end;
    finally
@@ -215,6 +266,7 @@ begin
    try
       try
          Query := NewQuery;
+         Query.Connection.StartTransaction;
          Query.SQL.Text := SQL_BASE;
          Query.ParamByName('COD_PORTAL').AsInteger := Product.PortalId;
          Query.ParamByName('DESCRICAO').AsString := Product.Description;
@@ -222,6 +274,9 @@ begin
          Query.ExecSQL;
          Query.Connection.Commit;
       except
+         if (Assigned(Query)) and (Query.Connection.InTransaction) then
+            Query.Connection.Rollback;
+
          raise;
       end;
    finally

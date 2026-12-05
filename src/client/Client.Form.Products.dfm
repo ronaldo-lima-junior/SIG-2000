@@ -178,11 +178,13 @@ inherited frmProducts: TfrmProducts
       inherited gbData: TGroupBox
         Width = 636
         Height = 94
+        ExplicitLeft = 15
+        ExplicitTop = 0
         ExplicitWidth = 636
         ExplicitHeight = 94
         object lblId: TLabel
-          Left = 14
-          Top = 26
+          Left = 10
+          Top = 22
           Width = 27
           Height = 13
           Caption = 'Cod.:'
@@ -196,8 +198,8 @@ inherited frmProducts: TfrmProducts
           ParentFont = False
         end
         object lblName: TLabel
-          Left = 14
-          Top = 55
+          Left = 10
+          Top = 51
           Width = 35
           Height = 13
           Caption = 'Descr.:'
@@ -211,8 +213,8 @@ inherited frmProducts: TfrmProducts
           ParentFont = False
         end
         object lblPortalCode: TLabel
-          Left = 134
-          Top = 26
+          Left = 130
+          Top = 22
           Width = 32
           Height = 13
           Caption = 'Portal:'
@@ -226,7 +228,7 @@ inherited frmProducts: TfrmProducts
           ParentFont = False
         end
         object edtId: TEdit
-          Left = 62
+          Left = 58
           Top = 20
           Width = 59
           Height = 21
@@ -243,7 +245,7 @@ inherited frmProducts: TfrmProducts
           TabOrder = 0
         end
         object edtDescription: TEdit
-          Left = 62
+          Left = 58
           Top = 49
           Width = 547
           Height = 21
@@ -259,7 +261,7 @@ inherited frmProducts: TfrmProducts
           OnChange = edtPortalIdChange
         end
         object edtPortalId: TEdit
-          Left = 179
+          Left = 175
           Top = 20
           Width = 59
           Height = 21
@@ -284,24 +286,77 @@ inherited frmProducts: TfrmProducts
         Align = alClient
         Caption = 'Movimenta'#231#227'o de estoque'
         TabOrder = 1
-        object Panel1: TPanel
+        object pnlAddMovement: TPanel
           AlignWithMargins = True
           Left = 7
-          Top = 258
+          Top = 260
           Width = 626
-          Height = 41
+          Height = 39
           Margins.Left = 5
           Margins.Right = 5
           Align = alBottom
           BevelOuter = bvNone
           TabOrder = 0
+          Visible = False
+          object lblTypeInventory: TLabel
+            Left = 5
+            Top = 12
+            Width = 24
+            Height = 13
+            Caption = 'Tipo:'
+          end
+          object lblReasonInventory: TLabel
+            Left = 125
+            Top = 12
+            Width = 36
+            Height = 13
+            Caption = 'Motivo:'
+          end
+          object lblQuantityInventory: TLabel
+            Left = 486
+            Top = 12
+            Width = 32
+            Height = 13
+            Caption = 'Qtde.:'
+          end
+          object cmbTypeInventory: TComboBox
+            Left = 42
+            Top = 10
+            Width = 70
+            Height = 21
+            Style = csDropDownList
+            ItemIndex = 0
+            TabOrder = 0
+            Text = 'ENTRADA'
+            Items.Strings = (
+              'ENTRADA'
+              'SA'#205'DA')
+          end
+          object edtReasonInventory: TEdit
+            Left = 174
+            Top = 10
+            Width = 299
+            Height = 21
+            CharCase = ecUpperCase
+            MaxLength = 200
+            TabOrder = 1
+          end
+          object edtQuantityInventory: TEdit
+            Left = 531
+            Top = 10
+            Width = 94
+            Height = 21
+            NumbersOnly = True
+            TabOrder = 2
+            OnKeyPress = edtQuantityInventoryKeyPress
+          end
         end
         object DBGrid1: TDBGrid
           AlignWithMargins = True
           Left = 7
-          Top = 18
+          Top = 44
           Width = 626
-          Height = 234
+          Height = 210
           Margins.Left = 5
           Margins.Right = 5
           Align = alClient
@@ -318,7 +373,7 @@ inherited frmProducts: TfrmProducts
               Expanded = False
               FieldName = 'TYPE'
               Title.Alignment = taCenter
-              Title.Caption = 'TIPO'
+              Title.Caption = 'Tipo'
               Width = 60
               Visible = True
             end
@@ -340,6 +395,7 @@ inherited frmProducts: TfrmProducts
               Visible = True
             end
             item
+              Alignment = taCenter
               Expanded = False
               FieldName = 'QUANTITY'
               Title.Alignment = taCenter
@@ -355,6 +411,69 @@ inherited frmProducts: TfrmProducts
               Width = 105
               Visible = True
             end>
+        end
+        object pnlInventoryControls: TPanel
+          AlignWithMargins = True
+          Left = 5
+          Top = 18
+          Width = 630
+          Height = 20
+          Align = alTop
+          BevelOuter = bvNone
+          TabOrder = 2
+          object btnAdd: TSpeedButton
+            AlignWithMargins = True
+            Left = 0
+            Top = 0
+            Width = 23
+            Height = 20
+            Margins.Left = 0
+            Margins.Top = 0
+            Margins.Right = 0
+            Margins.Bottom = 0
+            Align = alLeft
+            Enabled = False
+            Flat = True
+            Glyph.Data = {
+              36040000424D3604000000000000360000002800000010000000100000000100
+              2000000000000004000000000000000000000000000000000000000000000000
+              0000000000000000000000000000000000000000000000000000000000000000
+              0000000000000000000000000000000000000000000000000000000000000000
+              0000000000000000000000000000000000000101000201010106010101060101
+              0002000000000000000000000000000000000000000000000000000000000000
+              0000000000000000000000000000000000000A06031E1B100A531B100A530A06
+              041E000000000000000000000000000000000000000000000000000000000000
+              000000000000000000000000000000000000140C073E392314AD392215AC140C
+              083E000000000000000000000000000000000000000000000000000000000000
+              000000000000000000000000000000000000150D08403C2517B73C2417B6150D
+              0840000000000000000000000000000000000000000000000000000000000000
+              000000000000000000000000000000000000110B0635382215A9382215A9110B
+              0735000000000000000000000000000000000000000000000000000000000100
+              00030A06031E140C083D160D0842140D083E23150D6D3E2516BE3E2516BE2415
+              0E6D140D083E160D0842150C083D0A06041E0100000200000000000000000201
+              01071B100A52392215AA3C2517B5382315AB3F2617C14A2B1AE64A2B1AE63F26
+              17C1382315AB3C2515B53A2215AA1B100A520201010600000000000000000201
+              01071B100A52392216AA3C2417B6382215AB402518C24B2B1AE64A2B1AE63E25
+              18C2382215AB3C2415B6392215AA1B100A520201010600000000000000000100
+              00030A06041E150C083D160D0841150C083E24150D6D3F2516BF3E2516BE2315
+              0E6D150C083E160D0841140C073D0A06041E0100000200000000000000000000
+              000000000000000000000000000000000000110B0635382215AA382215A9110B
+              0735000000000000000000000000000000000000000000000000000000000000
+              000000000000000000000000000000000000150D08403C2517B73D2417B6150D
+              0840000000000000000000000000000000000000000000000000000000000000
+              000000000000000000000000000000000000150C083E392216AD392214AD140C
+              083E000000000000000000000000000000000000000000000000000000000000
+              0000000000000000000000000000000000000A06041E1B100A531B100A530906
+              041E000000000000000000000000000000000000000000000000000000000000
+              0000000000000000000000000000000000000100000202010007020101070100
+              0002000000000000000000000000000000000000000000000000000000000000
+              0000000000000000000000000000000000000000000000000000000000000000
+              0000000000000000000000000000000000000000000000000000}
+            OnClick = btnAddClick
+            ExplicitLeft = 36
+            ExplicitTop = 20
+            ExplicitHeight = 22
+          end
         end
       end
     end

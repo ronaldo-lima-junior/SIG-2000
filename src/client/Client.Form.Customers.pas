@@ -164,6 +164,10 @@ begin
          Customers := FService.search(StrToIntDef(edtPId.Text, 0),
             StrToIntDef(edtPPortal.Text, 0),
             Trim(edtPName.Text));
+
+         if not Assigned(Customers) then
+            Exit;
+
          TSupport.prepareClientDataSet(cdsMain);
          for Customer in Customers do
          begin

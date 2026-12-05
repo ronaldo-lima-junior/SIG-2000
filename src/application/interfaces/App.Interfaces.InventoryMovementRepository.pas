@@ -10,7 +10,7 @@ uses
 type
    IInventoryMovementRepository = interface
    ['{201A9BC1-0DCD-4E29-B14A-FC27EBE007BA}']
-      function getAllByProductId(const id: integer): TObjectList<TInventoryMovement>;
+      function filterByProductId(const id: integer): TObjectList<TInventoryMovement>;
       procedure add(Movement: TInventoryMovement);
    end;
 

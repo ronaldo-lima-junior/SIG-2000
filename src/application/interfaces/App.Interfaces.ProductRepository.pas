@@ -17,6 +17,7 @@ type
       procedure add(Product: TProduct);
       procedure update(const Product: TProduct);
       function getByPortalId(const Product: TProduct): TProduct;
+      function getById(const id: Integer): TProduct;
    end;
 
 implementation

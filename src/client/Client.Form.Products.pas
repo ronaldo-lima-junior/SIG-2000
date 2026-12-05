@@ -27,7 +27,11 @@ uses
    App.Interfaces.ProductService,
    System.Generics.Collections,
    App.Entities.Product,
-   Utils.Support;
+   Utils.Support,
+   Math,
+   App.Interfaces.InventoryMovementService,
+   App.Entities.InventoryMovement,
+   StrUtils;
 {$ENDREGION}
 
 type
@@ -51,7 +55,7 @@ type
     edtDescription: TEdit;
     edtPortalId: TEdit;
     gbHistorico: TGroupBox;
-    Panel1: TPanel;
+    pnlAddMovement: TPanel;
     DBGrid1: TDBGrid;
     dsInventory: TDataSource;
     cdsInventory: TClientDataSet;
@@ -60,9 +64,23 @@ type
     cdsInventoryQUANTITY: TIntegerField;
     cdsInventoryQUANTITY_BEFORE: TIntegerField;
     cdsInventoryQUANTITY_AFTER: TIntegerField;
+    pnlInventoryControls: TPanel;
+    btnAdd: TSpeedButton;
+    lblTypeInventory: TLabel;
+    cmbTypeInventory: TComboBox;
+    lblReasonInventory: TLabel;
+    edtReasonInventory: TEdit;
+    lblQuantityInventory: TLabel;
+    edtQuantityInventory: TEdit;
+    procedure btnAddClick(Sender: TObject);
     procedure edtPortalIdChange(Sender: TObject);
+    procedure edtQuantityInventoryKeyPress(Sender: TObject; var Key: Char);
   private
     FService: IProductService;
+    FServiceInventory: IInventoryMovementService;
+
+    procedure addMovement;
+    procedure filterInventory;
   protected
     procedure fillRecord; override;
     procedure search; override;
@@ -71,7 +89,7 @@ type
     procedure persistRecord; override;
   public
 
-    constructor Create(const service: IProductService); reintroduce;
+    constructor Create(const service: IProductService; const inventoryService: IInventoryMovementService); reintroduce;
   end;
 
 var
@@ -87,13 +105,65 @@ procedure TfrmProducts.clearFields;
 begin
    inherited;
 
+   btnAdd.Enabled := false;
+   edtId.Clear;
+   edtDescription.Clear;
+   edtPortalId.Clear;
+   pnlAddMovement.Visible := false;
+   if cdsInventory.Active then
+      cdsInventory.Close;
+
 end;
 
-constructor TfrmProducts.Create(const service: IProductService);
+constructor TfrmProducts.Create(const service: IProductService; const inventoryService: IInventoryMovementService);
 begin
    inherited Create(Application);
 
    FService := service;
+   FServiceInventory := inventoryService;
+end;
+
+procedure TfrmProducts.addMovement;
+var
+   Movement: TInventoryMovement;
+begin
+   Movement := nil;
+   if not TSupport.askUser(Format('Deseja %s %d unidades do item %s?',
+      [IfThen(cmbTypeInventory.ItemIndex = 0, 'adicionar', 'retirar'),
+      StrToIntDef(edtQuantityInventory.Text, 0),
+      Trim(edtDescription.Text)]), false) then
+      Exit;
+
+   try
+      try
+         Movement := TInventoryMovement.Create;
+         Movement.ProductId := CurrentRecord;
+         Movement.DateTime := Now;
+         Movement.&Type := TMovementType(cmbTypeInventory.ItemIndex);
+         Movement.Quantity := StrToIntDef(edtQuantityInventory.Text, 0);
+         Movement.Reason := Trim(edtReasonInventory.Text);
+         FServiceInventory.add(Movement);
+
+         pnlAddMovement.Hide;
+         filterInventory;
+      except
+         on E: Exception do
+            TSupport.alert(E);
+
+      end;
+   finally
+      if Assigned(Movement) then
+         FreeAndNil(Movement);
+
+   end;
+end;
+
+procedure TfrmProducts.btnAddClick(Sender: TObject);
+begin
+   pnlAddMovement.Visible := true;
+   cmbTypeInventory.ItemIndex := 0;
+   edtReasonInventory.Clear;
+   edtQuantityInventory.Clear;
 end;
 
 procedure TfrmProducts.deleteRecord;
@@ -116,6 +186,16 @@ begin
    UpdatedRecord := true;
 end;
 
+procedure TfrmProducts.edtQuantityInventoryKeyPress(Sender: TObject; var Key:
+    Char);
+begin
+   if Key = #13 then
+   begin
+      Key := #0;
+      addMovement;
+   end;
+end;
+
 procedure TfrmProducts.fillRecord;
 begin
    inherited;
@@ -124,9 +204,51 @@ begin
    edtId.Text := CurrentRecord.ToString;
    edtPortalId.Text := cdsMainPORTAL_ID.AsString;
    edtDescription.Text := cdsMainDESCRIPTION.AsString;
+   btnAdd.Enabled := true;
+   pnlAddMovement.Visible := false;
+
+   filterInventory;
 
    UpdatedRecord := false;
    Inserting := false;
+end;
+
+procedure TfrmProducts.filterInventory;
+var
+   Movements: TObjectList<TInventoryMovement>;
+   Movement: TInventoryMovement;
+begin
+   Movements := nil;
+   try
+      try
+         TSupport.prepareClientDataSet(cdsInventory);
+         Movements := FServiceInventory.filterByProductId(CurrentRecord);
+         if not Assigned(Movements) then
+            Exit;
+
+         for Movement in Movements do
+         begin
+            cdsInventory.Append;
+            cdsInventoryDATETIME.AsString := FormatDateTime('dd/mm/yyyy hh:nn', Movement.DateTime);
+            cdsInventoryTYPE.AsString := IfThen(Movement.&Type = mtInbound, 'ENTRADA', 'SAÍDA');
+            cdsInventoryQUANTITY.AsInteger := Movement.Quantity;
+            cdsInventoryQUANTITY_BEFORE.AsInteger := Movement.BeforeQuantity;
+            cdsInventoryQUANTITY_AFTER.AsInteger := Movement.AfterQuantity;
+            cdsInventory.Post;
+         end;
+
+      except
+         on E: Exception do
+            TSupport.alert(E);
+
+      end;
+   finally
+      cdsInventory.First;
+      cdsInventory.EnableControls;
+      if Assigned(Movements) then
+         FreeAndNil(Movements);
+
+   end;
 end;
 
 procedure TfrmProducts.persistRecord;
@@ -152,6 +274,7 @@ begin
          CurrentRecord := Product.Id;
          UpdatedRecord := false;
          Inserting := false;
+         btnAdd.Enabled := true;
       except
          on E: Exception do
             TSupport.alert(E);
@@ -175,6 +298,10 @@ begin
          Products := FService.search(StrToIntDef(edtPId.Text, 0),
             StrToIntDef(edtPPortal.Text, 0),
             Trim(edtPName.Text));
+
+         if not Assigned(Products) then
+            Exit;
+
          TSupport.prepareClientDataSet(cdsMain);
          for Product in Products do
          begin

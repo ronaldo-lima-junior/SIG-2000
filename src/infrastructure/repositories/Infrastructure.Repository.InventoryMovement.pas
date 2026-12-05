@@ -20,7 +20,7 @@ type
       function getId: Integer;
    public
       procedure add(Movement: TInventoryMovement);
-      function getAllByProductId(const id: Integer): TObjectList<TInventoryMovement>;
+      function filterByProductId(const id: Integer): TObjectList<TInventoryMovement>;
 
       constructor Create(const connection: IDatabaseConnection);
    end;
@@ -33,26 +33,44 @@ procedure TInventoryMovementRepository.add(Movement: TInventoryMovement);
 const
    SQL_BASE: String = 'insert into MOVIMENTO_ESTOQUE (ID, PRODUTO_ID, DATA_HORA, TIPO, QUANTIDADE, MOTIVO, FISICO_ANTERIOR, FISICO_POSTERIOR) '+
                      'values (:ID, :PRODUTO_ID, :DATA_HORA, :TIPO, :QUANTIDADE, :MOTIVO, :FISICO_ANTERIOR, :FISICO_POSTERIOR)  ';
+   SQL_UPD: String = 'update ESTOQUE set QTD_FISICA = :QTDE where PRODUTO_ID = :PRODUTO_ID';
 var
    Query: TFDQuery;
 begin
    Query := nil;
    try
       try
-         Query := NewQuery;
-         Query.SQL.Text := SQL_BASE;
          Movement.Id := getId;
+         Query := NewQuery;
+         Query.Connection.StartTransaction;
+
+         Query.SQL.Text := SQL_BASE;
          Query.ParamByName('ID').AsInteger := Movement.Id;
          Query.ParamByName('PRODUTO_ID').AsInteger := Movement.ProductId;
          Query.ParamByName('DATA_HORA').AsDateTime := Movement.DateTime;
-         Query.ParamByName('TIPO').AsString := IfThen(Movement.&Type = mtInbound, 'ENTRADA', 'SAIDA');
+         Query.ParamByName('TIPO').AsString := 'ENTRADA';
+         if Movement.&Type = mtOutbound then
+            Query.ParamByName('TIPO').AsString := 'SAIDA';
+
          Query.ParamByName('QUANTIDADE').AsInteger := Movement.Quantity;
          Query.ParamByName('MOTIVO').AsString := Movement.Reason;
          Query.ParamByName('FISICO_ANTERIOR').AsInteger := Movement.BeforeQuantity;
-         Query.ParamByName('FISICO_POSTERIOR').AsString := Movement.AfterQuantity;
+         Query.ParamByName('FISICO_POSTERIOR').AsInteger := Movement.AfterQuantity;
          Query.ExecSQL;
+
+         Query.SQL.Clear;
+         Query.Params.Clear;
+
+         Query.SQL.Text := SQL_UPD;
+         Query.ParamByName('QTDE').AsInteger := Movement.AfterQuantity;
+         Query.ParamByName('PRODUTO_ID').AsInteger := Movement.ProductId;
+         Query.ExecSQL;
+
          Query.Connection.Commit;
       except
+         if (Assigned(Query)) and (Query.Connection.InTransaction) then
+            Query.Connection.Rollback;
+
          raise;
       end;
    finally
@@ -67,9 +85,9 @@ begin
    inherited Create(connection);
 end;
 
-function TInventoryMovementRepository.getAllByProductId(const id: Integer): TObjectList<TInventoryMovement>;
+function TInventoryMovementRepository.filterByProductId(const id: Integer): TObjectList<TInventoryMovement>;
 const
-   SQL_BASE: String = 'select ID, PRODUTO_ID, DATA_HORA, TIPO, QUANTIDADE, MOTIVO, FISICO_ANTERIOR, '+
+   SQL_BASE: String = 'select ID, PRODUTO_ID, DATA_HORA, TIPO, QUANTIDADE, MOTIVO, FISICO_ANTERIOR, FISICO_POSTERIOR '+
                      'from MOVIMENTO_ESTOQUE '+
                      'where PRODUTO_ID = :PRODUTO_ID  '+
                      'order by DATA_HORA  ';
