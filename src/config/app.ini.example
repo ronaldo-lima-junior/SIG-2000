@@ -1,0 +1,17 @@
+[Database]
+Server=127.0.0.1
+Port=3050
+Path=C:\Databases\SIG2000.FDB
+User=SYSDBA
+Password=CHANGE_ME
+CharacterSet=UTF8
+ClientLibrary=C:\Program Files\Firebird\Firebird_4_0\fbclient.dll
+
+[Api]
+BaseUrl=https://dummyjson.com
+Username=emilys
+Password=emilyspass
+
+[Http]
+ConnectionTimeout=10000
+ResponseTimeout=20000

@@ -1,0 +1,25 @@
+*.exe
+*.identcache
+*.local
+*.res
+*.skincfg
+*.tvsconfig
+*.vlb
+*.dcu
+*.dcuil
+*.ddp
+*.~*
+*.bak
+*.tmp
+*.dll
+*.bpl
+*.map
+*.stat
+db/*
+deploy/*
+
+
+# Delphi history and backups
+__history/
+__recovery/
+*.~*
