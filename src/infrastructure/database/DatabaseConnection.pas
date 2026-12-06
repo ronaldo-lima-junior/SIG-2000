@@ -8,7 +8,7 @@ uses
    FireDAC.Comp.Client,
    App.Interfaces.DatabaseConnection,
    System.SysUtils,
-   Infrastructure.Config.App;
+   Infrastructure.Config.App, FireDAC.Stan.Option;
 {$ENDREGION}
 
 type
@@ -56,6 +56,7 @@ begin
       Result.Params.Values['CharacterSet'] := FCharset;
 
       Result.Connected := True;
+      Result.TxOptions.Isolation := xiReadCommitted;
    except
       FreeAndNil(Result);
       raise;

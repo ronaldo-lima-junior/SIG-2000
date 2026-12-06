@@ -99,7 +99,6 @@ procedure TfrmOrdersIntegration.btnRetryClick(Sender: TObject);
 begin
    if cdsIntegrationsERROR.Value then
       retry;
-
 end;
 
 procedure TfrmOrdersIntegration.cdsIntegrationsAfterScroll(DataSet: TDataSet);
@@ -114,8 +113,15 @@ begin
 end;
 
 procedure TfrmOrdersIntegration.retry;
+var
+   registerCustomer: Boolean;
 begin
-   FService.importOrder(cdsIntegrationsPORTAL_ID.AsInteger, cdsIntegrationsID.AsInteger);
+   registerCustomer := false;
+   if ((cdsIntegrationsSTATUS.AsString = 'REJEITADO CADASTRO') and
+      (cdsIntegrationsMESSAGE.AsString.Contains('Cliente')))  then
+       registerCustomer := TSupport.askUser('Deseja cadastrar o cliente desse pedido?', false);
+
+   FService.importOrder(cdsIntegrationsPORTAL_ID.AsInteger, cdsIntegrationsID.AsInteger, registerCustomer);
    TSupport.alert('Processo de importação concluído, consulte o resultado.');
    search;
 end;

@@ -10,7 +10,8 @@ uses
    System.Classes,
    SysUtils,
    JSON,
-   App.Exceptions.OrderProvider;
+   App.Exceptions.OrderProvider,
+   App.Entities.Customer.Provider;
 {$ENDREGION}
 
 type
@@ -30,10 +31,13 @@ type
       function parseJsonObject(const json: string): TJSONObject;
       function jsonString(Json: TJSONObject; const name: string): string;
       function requestOrder(const portalId: Integer): IHTTPResponse;
+      function requestCustomer(const userId: integer): IHTTPResponse;
       function parseOrder(const json: string): TOrderProvider;
+      function parseCustomer(const json: string): TCustomerProvider;
       function requiredNumber(obj: TJSONObject; const field: string): TJSONNumber;
    public
       function getOrder(const portalId: Integer): TOrderProvider;
+      function getCustomer(const userId: Integer): TCustomerProvider;
 
       constructor Create(const urlBase, userName, password: string);
       destructor Destroy; override;
@@ -75,6 +79,34 @@ begin
    inherited;
 end;
 
+function TDummyJsonProvider.getCustomer(const userId: Integer): TCustomerProvider;
+var
+   Response: IHTTPResponse;
+begin
+   if FAccessToken.IsEmpty then
+      authenticate;
+
+   Response := requestCustomer(userId);
+   if Response.StatusCode = 401 then
+   begin
+      refreshSession;
+      Response := requestCustomer(userId);
+
+      if Response.StatusCode = 401 then
+         raise EOrderProviderAuthenticationException.Create('A autenticação foi recusada após renovar a sessão.');
+
+   end;
+
+   if Response.StatusCode = 404 then
+      raise EOrderProviderNotFoundException.CreateFmt('Cliente %d não encontrado.', [userId]);
+
+   if (Response.StatusCode < 200) or (Response.StatusCode >= 300) then
+      raise EOrderProviderApiException.CreateFmt('Erro na API. HTTP %d: %s',
+         [Response.StatusCode, Response.ContentAsString]);
+
+   Result := parseCustomer(Response.ContentAsString);
+end;
+
 function TDummyJsonProvider.getOrder(const portalId: Integer): TOrderProvider;
 var
    Response: IHTTPResponse;
@@ -113,6 +145,37 @@ begin
     raise EOrderProviderApiException.CreateFmt('Campo %s ausente na resposta.', [name]);
 
   Result := Value.Value;
+end;
+
+function TDummyJsonProvider.parseCustomer(const json: string): TCustomerProvider;
+var
+   JsonValue: TJSONValue;
+   JsonObject: TJSONObject;
+begin
+   JsonValue := nil;
+   Result := nil;
+   try
+      try
+         JsonValue := TJSONObject.ParseJSONValue(json);
+         if not (JsonValue is TJSONObject) then
+            raise EOrderProviderApiException.Create('Estrutura do cliente inválido');
+
+         JsonObject := TJSONObject(JsonValue);
+         Result := TCustomerProvider.Create;
+         Result.Id := requiredNumber(JsonObject, 'id').AsInt;
+         Result.LastName := jsonString(JsonObject, 'lastName');
+         Result.FirstName := jsonString(JsonObject, 'firstName');
+      except
+         if Assigned(Result) then
+            FreeAndNil(Result);
+
+         raise;
+      end;
+   finally
+      if Assigned(JsonValue) then
+         FreeAndNil(JsonValue);
+
+   end;
 end;
 
 function TDummyJsonProvider.parseJsonObject(const json: string): TJSONObject;
@@ -170,13 +233,14 @@ begin
             Item.Id := requiredNumber(ProductObject, 'id').AsInt;
             Item.Quantity := requiredNumber(ProductObject, 'quantity').AsInt;
             Item.Price := requiredNumber(ProductObject, 'price').AsDouble;
-            Result.Total := requiredNumber(ProductObject, 'total').AsDouble;;
+            Result.Total := requiredNumber(ProductObject, 'discountedTotal').AsDouble;;
 
             Result.Products.Add(Item);
          end;
 
       except
-         FreeAndNil(Result);
+         if Assigned(Result) then
+            FreeAndNil(Result);
 
          raise;
       end;
@@ -232,6 +296,7 @@ begin
    Json := nil;
    try
       Json := TJSONObject.Create;
+      Json.AddPair('refreshToken', FRefreshToken);
       Response := PostJson(IncludeTrailingPathDelimiter(FUrlBase) + 'auth/refresh', json.ToString);
 
       if Response.StatusCode <> 200 then
@@ -243,6 +308,29 @@ begin
          FreeAndNil(Json);
 
    end;
+end;
+
+function TDummyJsonProvider.requestCustomer(const userId: integer): IHTTPResponse;
+var
+   Headers: TNetHeaders;
+begin
+   SetLength(Headers, 2);
+
+   Headers[0] := TNameValuePair.Create(
+      'Authorization',
+      'Bearer ' + FAccessToken
+   );
+
+   Headers[1] := TNameValuePair.Create(
+      'Accept',
+      'application/json'
+   );
+
+   Result := FClient.Get(
+      FUrlBase + '/users/' + IntToStr(userId),
+      nil,
+      Headers
+   );
 end;
 
 function TDummyJsonProvider.requestOrder(const portalId: Integer): IHTTPResponse;

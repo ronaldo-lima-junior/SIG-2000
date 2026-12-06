@@ -145,7 +145,6 @@ begin
             if not Assigned(Result) then
                Result := TOrderIntegration.Create;
 
-            Result := TOrderIntegration.Create;
             Result.Id := Query.FieldByName('ID').AsInteger;
             Result.PortalId := Query.FieldByName('COD_PEDIDO_PORTAL').AsInteger;
             Result.Start := Query.FieldByName('INICIO').AsDateTime;

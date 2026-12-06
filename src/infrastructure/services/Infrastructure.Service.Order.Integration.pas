@@ -19,7 +19,7 @@ uses
    App.Entities.Customer,
    App.Entities.Order,
    App.Interfaces.OrderRepository,
-   App.Entities.Product;
+   App.Entities.Product, App.Entities.Customer.Provider;
 {$ENDREGION}
 
 type
@@ -41,7 +41,8 @@ type
       function getById(const id: Integer): TOrderIntegration;
       procedure add(Integration: TOrderIntegration);
       procedure update(const Integration: TOrderIntegration);
-      procedure importOrder(const portalId: Integer; const originId: integer = 0);
+      procedure importOrder(const portalId: Integer; const originId: integer = 0;
+         const registerCustomer: boolean = false);
    end;
 
 implementation
@@ -77,7 +78,8 @@ begin
    Result := FRepository.getById(id);
 end;
 
-procedure TOrderIntegrationService.importOrder(const portalId: Integer; const originId: integer);
+procedure TOrderIntegrationService.importOrder(const portalId: Integer; const originId: integer;
+   const registerCustomer: boolean);
 var
    OrderProvider: TOrderProvider;
    Integration: TOrderIntegration;
@@ -171,6 +173,33 @@ var
 
       end;
    end;
+
+   procedure regCustomer;
+   var
+      Customer: TCustomer;
+      CustomerProvider: TCustomerProvider;
+   begin
+      Customer := nil;
+      try
+         try
+            CustomerProvider := FOrderProvider.getCustomer(OrderProvider.UserId);
+            if not Assigned(CustomerProvider) then
+               Exit;
+
+            Customer := TCustomer.Create;
+            Customer.PortalId := OrderProvider.UserId;
+            Customer.Name := Format('%s %s', [CustomerProvider.FirstName, CustomerProvider.LastName]);
+            FCustomerRepository.add(Customer);
+         except
+            raise;
+         end;
+      finally
+         if Assigned(Customer) then
+            FreeAndNil(Customer);
+
+      end;
+   end;
+
 begin
    OrderProvider := nil;
    Integration := nil;
@@ -184,10 +213,12 @@ begin
          Integration.Message := 'Importação do pedido em andamento';
          Integration.OriginId := originId;
          add(Integration);
+         checkOrder(portalId);
          OrderProvider := FOrderProvider.getOrder(portalId);
+         if registerCustomer then
+            regCustomer;
 
          customerId := checkCustomer(OrderProvider.UserId);
-         checkOrder(OrderProvider.Id);
 
          Order := OrderProvider.ToEntity(customerId);
          checkProducts(Order.Items);

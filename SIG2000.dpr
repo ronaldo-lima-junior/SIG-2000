@@ -48,7 +48,8 @@ uses
   App.Exceptions.OrderIntegration in 'src\application\exceptions\App.Exceptions.OrderIntegration.pas',
   App.Entities.Order in 'src\application\entities\App.Entities.Order.pas',
   App.Interfaces.OrderRepository in 'src\application\interfaces\App.Interfaces.OrderRepository.pas',
-  Infrastructure.Repository.Order in 'src\infrastructure\repositories\Infrastructure.Repository.Order.pas';
+  Infrastructure.Repository.Order in 'src\infrastructure\repositories\Infrastructure.Repository.Order.pas',
+  App.Entities.Customer.Provider in 'src\application\entities\App.Entities.Customer.Provider.pas';
 
 {$ENDREGION}
 

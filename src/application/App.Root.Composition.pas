@@ -100,6 +100,7 @@ class procedure TAppCompositionRoot.initialize;
 var
    Config: TAppConfig;
 begin
+   Config := nil;
    try
       Config := TAppConfig.LoadFromFile(ExtractFilePath(ParamStr(0)) + 'app.ini');
 

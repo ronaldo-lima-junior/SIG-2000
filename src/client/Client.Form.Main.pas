@@ -37,8 +37,6 @@ type
     procedure FormCreate(Sender: TObject);
     procedure SpeedButton2Click(Sender: TObject);
   private
-    FConfig: TAppConfig;
-
     procedure start;
     function getIniPath: String;
     procedure setStatus(const message: string;  const panel: integer = 2);
@@ -55,8 +53,6 @@ implementation
 
 destructor TfrmMain.Destroy;
 begin
-   if Assigned(FConfig) then
-      FreeAndNil(FConfig);
 
    inherited;
 end;
@@ -103,9 +99,6 @@ end;
 procedure TfrmMain.start;
 begin
    try
-      FConfig := TAppConfig.LoadFromFile(getIniPath);
-      setStatus('Configuração carregada. Conectando ao banco...');
-
       setStatus('Conectado. Pronto para operação.');
       setStatus(EmptyStr);
       setStatus('Conexão OK', 1);

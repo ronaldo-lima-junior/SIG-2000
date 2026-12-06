@@ -53,6 +53,7 @@ var
    IniFile: TIniFile;
 begin
    IniFile := nil;
+   Result := nil;
    try
       try
          if not FileExists(fileName) then
@@ -75,6 +76,9 @@ begin
          Result.HttpResponseTimeout := IniFile.ReadInteger('Http', 'ResponseTimeout', 20000);
          Result.validate;
       except
+         if Assigned(Result) then
+            FreeAndNil(Result);
+
          raise;
       end;
    finally

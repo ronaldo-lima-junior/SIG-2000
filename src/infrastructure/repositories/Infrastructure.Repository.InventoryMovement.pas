@@ -11,7 +11,7 @@ uses
    FireDAC.Comp.Client,
    System.SysUtils,
    FireDAC.Stan.Param,
-   Math;
+   Math, App.Exceptions.OrderIntegration;
 {$ENDREGION}
 
 type
@@ -31,11 +31,16 @@ implementation
 
 procedure TInventoryMovementRepository.add(Movement: TInventoryMovement);
 const
+   SQL_LOCK: String = 'select QTD_FISICA, QTD_RESERVADA ' +
+                      'from ESTOQUE ' +
+                      'where PRODUTO_ID = :PRODUTO_ID ' +
+                      'WITH LOCK';
    SQL_BASE: String = 'insert into MOVIMENTO_ESTOQUE (ID, PRODUTO_ID, DATA_HORA, TIPO, QUANTIDADE, MOTIVO, FISICO_ANTERIOR, FISICO_POSTERIOR) '+
                      'values (:ID, :PRODUTO_ID, :DATA_HORA, :TIPO, :QUANTIDADE, :MOTIVO, :FISICO_ANTERIOR, :FISICO_POSTERIOR)  ';
    SQL_UPD: String = 'update ESTOQUE set QTD_FISICA = :QTDE where PRODUTO_ID = :PRODUTO_ID';
 var
    Query: TFDQuery;
+   physicalQuantity, reservedQuantity, availableQuantity: integer;
 begin
    Query := nil;
    try
@@ -44,6 +49,36 @@ begin
          Query := NewQuery;
          Query.Connection.StartTransaction;
 
+         Query.SQL.Text := SQL_LOCK;
+         Query.ParamByName('PRODUTO_ID').AsInteger := Movement.ProductId;
+         Query.Open;
+
+         if Query.IsEmpty then
+           raise EOrderIntegrationInsufficientStockException.CreateFmt(
+             'Estoque do produto %d não encontrado.', [Movement.ProductId]);
+
+
+         physicalQuantity := Query.FieldByName('QTD_FISICA').AsInteger;
+         reservedQuantity := Query.FieldByName('QTD_RESERVADA').AsInteger;
+         availableQuantity := PhysicalQuantity - ReservedQuantity;
+         Query.Close;
+
+         Movement.BeforeQuantity := PhysicalQuantity;
+
+         Movement.AfterQuantity := physicalQuantity + Movement.Quantity;
+         if Movement.&Type = mtOutbound then
+         begin
+            Query.ParamByName('TIPO').AsString := 'SAIDA';
+            Movement.AfterQuantity := physicalQuantity - Movement.Quantity;
+         end;
+
+         Query.SQL.Text := SQL_UPD;
+         Query.ParamByName('QTDE').AsInteger := Movement.AfterQuantity;
+         Query.ParamByName('PRODUTO_ID').AsInteger := Movement.ProductId;
+         Query.ExecSQL;
+
+         Query.SQL.Clear;
+         Query.Params.Clear;
          Query.SQL.Text := SQL_BASE;
          Query.ParamByName('ID').AsInteger := Movement.Id;
          Query.ParamByName('PRODUTO_ID').AsInteger := Movement.ProductId;
@@ -60,11 +95,6 @@ begin
 
          Query.SQL.Clear;
          Query.Params.Clear;
-
-         Query.SQL.Text := SQL_UPD;
-         Query.ParamByName('QTDE').AsInteger := Movement.AfterQuantity;
-         Query.ParamByName('PRODUTO_ID').AsInteger := Movement.ProductId;
-         Query.ExecSQL;
 
          Query.Connection.Commit;
       except
