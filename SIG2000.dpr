@@ -34,7 +34,18 @@ uses
   App.Entities.InventoryMovement in 'src\application\entities\App.Entities.InventoryMovement.pas',
   Infrastructure.Repository.InventoryMovement in 'src\infrastructure\repositories\Infrastructure.Repository.InventoryMovement.pas',
   Infrastructure.Service.InventoryMovement in 'src\infrastructure\services\Infrastructure.Service.InventoryMovement.pas',
-  App.Interfaces.InventoryMovementService in 'src\application\interfaces\App.Interfaces.InventoryMovementService.pas';
+  App.Interfaces.InventoryMovementService in 'src\application\interfaces\App.Interfaces.InventoryMovementService.pas',
+  Client.Form.Orders.Integration in 'src\client\Client.Form.Orders.Integration.pas' {frmOrdersIntegration},
+  App.Entities.Order.Integration in 'src\application\entities\App.Entities.Order.Integration.pas',
+  App.Interfaces.OrderIntegrationRepository in 'src\application\interfaces\App.Interfaces.OrderIntegrationRepository.pas',
+  Infrastructure.Repository.Order.Integration in 'src\infrastructure\repositories\Infrastructure.Repository.Order.Integration.pas',
+  Infrastructure.Service.Order.Integration in 'src\infrastructure\services\Infrastructure.Service.Order.Integration.pas',
+  App.Interfaces.OrderIntegrationService in 'src\application\interfaces\App.Interfaces.OrderIntegrationService.pas',
+  App.Interfaces.OrderProvider in 'src\application\interfaces\providers\App.Interfaces.OrderProvider.pas',
+  App.Entities.Order.Provider in 'src\application\entities\App.Entities.Order.Provider.pas',
+  Infrastructure.Providers.DummyJson in 'src\infrastructure\providers\order\Infrastructure.Providers.DummyJson.pas',
+  App.Exceptions.OrderProvider in 'src\application\exceptions\App.Exceptions.OrderProvider.pas',
+  App.Exceptions.OrderIntegration in 'src\application\exceptions\App.Exceptions.OrderIntegration.pas';
 
 {$ENDREGION}
 

@@ -138,7 +138,7 @@ end;
 
 function TInventoryMovementRepository.getId: Integer;
 const
-   SQL_BASE: String = 'select (max(ID) + 1) ID from MOVIMENTO_ESTOQUE';
+   SQL_BASE: String = 'select (coalesce(max(ID), 0) + 1) ID from MOVIMENTO_ESTOQUE';
 var
    Query: TFDQuery;
 begin

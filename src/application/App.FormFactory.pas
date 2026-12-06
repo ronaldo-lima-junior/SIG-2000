@@ -7,7 +7,8 @@ uses
    Forms,
    App.Root.Composition,
    Client.Form.Customers,
-   Client.Form.Products;
+   Client.Form.Products,
+   Client.Form.Orders.Integration;
 {$ENDREGION}
 
 type
@@ -15,6 +16,7 @@ type
    public
       class procedure OpenCustomers;
       class procedure OpenProducts;
+      class procedure OpenOrdersIntegrations;
    end;
 implementation
 
@@ -25,6 +27,16 @@ var
    Form: TfrmCustomers;
 begin
    Form := TfrmCustomers.Create(TAppCompositionRoot.createCustomerService);
+
+   Form.Show;
+   Form.BringToFront;
+end;
+
+class procedure TFormFactory.OpenOrdersIntegrations;
+var
+   Form: TfrmOrdersIntegration;
+begin
+   Form := TfrmOrdersIntegration.Create(TAppCompositionRoot.createOrderIntegrationService);
 
    Form.Show;
    Form.BringToFront;

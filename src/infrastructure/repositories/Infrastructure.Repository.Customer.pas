@@ -135,7 +135,7 @@ end;
 
 function TCustomerRepository.getId: integer;
 const
-   SQL_BASE: String = 'select (max(ID) + 1) ID from CLIENTE';
+   SQL_BASE: String = 'select (coalesce(max(ID), 0) + 1) ID from CLIENTE';
 var
    Query: TFDQuery;
 begin

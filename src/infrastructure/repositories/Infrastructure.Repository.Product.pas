@@ -182,7 +182,7 @@ end;
 
 function TProductRepository.getId: Integer;
 const
-   SQL_BASE: String = 'select (max(ID) + 1) ID from PRODUTO';
+   SQL_BASE: String = 'select (coalesce(max(ID), 0) + 1) ID from PRODUTO';
 var
    Query: TFDQuery;
 begin

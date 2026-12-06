@@ -33,6 +33,7 @@ type
     btnCustomer: TSpeedButton;
     procedure btnCloseClick(Sender: TObject);
     procedure btnCustomerClick(Sender: TObject);
+    procedure btnHistoryClick(Sender: TObject);
     procedure FormCreate(Sender: TObject);
     procedure SpeedButton2Click(Sender: TObject);
   private
@@ -70,6 +71,11 @@ end;
 procedure TfrmMain.btnCustomerClick(Sender: TObject);
 begin
    TFormFactory.OpenCustomers;
+end;
+
+procedure TfrmMain.btnHistoryClick(Sender: TObject);
+begin
+   TFormFactory.OpenOrdersIntegrations;
 end;
 
 procedure TfrmMain.FormCreate(Sender: TObject);

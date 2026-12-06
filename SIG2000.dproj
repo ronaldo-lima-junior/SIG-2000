@@ -142,6 +142,20 @@
         <DCCReference Include="src\infrastructure\repositories\Infrastructure.Repository.InventoryMovement.pas"/>
         <DCCReference Include="src\infrastructure\services\Infrastructure.Service.InventoryMovement.pas"/>
         <DCCReference Include="src\application\interfaces\App.Interfaces.InventoryMovementService.pas"/>
+        <DCCReference Include="src\client\Client.Form.Orders.Integration.pas">
+            <Form>frmOrdersIntegration</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="src\application\entities\App.Entities.Order.Integration.pas"/>
+        <DCCReference Include="src\application\interfaces\App.Interfaces.OrderIntegrationRepository.pas"/>
+        <DCCReference Include="src\infrastructure\repositories\Infrastructure.Repository.Order.Integration.pas"/>
+        <DCCReference Include="src\infrastructure\services\Infrastructure.Service.Order.Integration.pas"/>
+        <DCCReference Include="src\application\interfaces\App.Interfaces.OrderIntegrationService.pas"/>
+        <DCCReference Include="src\application\interfaces\providers\App.Interfaces.OrderProvider.pas"/>
+        <DCCReference Include="src\application\entities\App.Entities.Order.Provider.pas"/>
+        <DCCReference Include="src\infrastructure\providers\order\Infrastructure.Providers.DummyJson.pas"/>
+        <DCCReference Include="src\application\exceptions\App.Exceptions.OrderProvider.pas"/>
+        <DCCReference Include="src\application\exceptions\App.Exceptions.OrderIntegration.pas"/>
         <BuildConfiguration Include="Release">
             <Key>Cfg_2</Key>
             <CfgParent>Base</CfgParent>
