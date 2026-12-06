@@ -49,7 +49,10 @@ uses
   App.Entities.Order in 'src\application\entities\App.Entities.Order.pas',
   App.Interfaces.OrderRepository in 'src\application\interfaces\App.Interfaces.OrderRepository.pas',
   Infrastructure.Repository.Order in 'src\infrastructure\repositories\Infrastructure.Repository.Order.pas',
-  App.Entities.Customer.Provider in 'src\application\entities\App.Entities.Customer.Provider.pas';
+  App.Entities.Customer.Provider in 'src\application\entities\App.Entities.Customer.Provider.pas',
+  Client.Form.Orders in 'src\client\Client.Form.Orders.pas' {frmOrders},
+  App.Interfaces.OrderService in 'src\application\interfaces\App.Interfaces.OrderService.pas',
+  Infrastructure.Service.Order in 'src\infrastructure\services\Infrastructure.Service.Order.pas';
 
 {$ENDREGION}
 

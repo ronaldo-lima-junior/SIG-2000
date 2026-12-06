@@ -14,6 +14,8 @@ type
 
       procedure add(Order: TOrder);
       function getByPortalId(const portalId: Integer): TOrder;
+      function search(const id, portalId, customerId: integer; const customerName: String): TObjectList<TOrder>;
+      function getById(const id: Integer): TOrder;
    end;
 
 implementation

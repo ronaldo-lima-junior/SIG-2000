@@ -146,7 +146,7 @@ begin
                cdsIntegrationsEND.AsString := FormatDateTime('dd/mm/yyyy hh:nn', Integration.&End);
 
             cdsIntegrationsERROR.Value := true;
-            if (Integration.Status in [siInProgress, siImported]) then
+            if (Integration.Status in [siInProgress, siImported, siAlreadyImported]) then
                cdsIntegrationsERROR.Value := false;
 
             case Integration.Status of

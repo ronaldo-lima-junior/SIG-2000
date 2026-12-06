@@ -11,7 +11,9 @@ uses
    FireDAC.Comp.Client,
    System.SysUtils,
    FireDAC.Stan.Param,
-   Math, App.Exceptions.OrderIntegration;
+   Math,
+   App.Exceptions.OrderIntegration,
+   Data.DB;
 {$ENDREGION}
 
 type
@@ -68,8 +70,15 @@ begin
          Movement.AfterQuantity := physicalQuantity + Movement.Quantity;
          if Movement.&Type = mtOutbound then
          begin
-            Query.ParamByName('TIPO').AsString := 'SAIDA';
             Movement.AfterQuantity := physicalQuantity - Movement.Quantity;
+
+            if Movement.Quantity > availableQuantity then
+               raise EOrderIntegrationInsufficientStockException.CreateFmt(
+               'Saldo indisponível. ' + sLineBreak +
+               'Quantidade solicitada: %d ' + sLineBreak +
+               'Quantidade disponível: %d ',
+               [Movement.Quantity, availableQuantity]
+             );
          end;
 
          Query.SQL.Text := SQL_UPD;
@@ -79,6 +88,7 @@ begin
 
          Query.SQL.Clear;
          Query.Params.Clear;
+
          Query.SQL.Text := SQL_BASE;
          Query.ParamByName('ID').AsInteger := Movement.Id;
          Query.ParamByName('PRODUTO_ID').AsInteger := Movement.ProductId;

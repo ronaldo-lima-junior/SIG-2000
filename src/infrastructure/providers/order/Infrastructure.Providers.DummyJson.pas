@@ -216,6 +216,7 @@ begin
          Result := TOrderProvider.Create;
          Result.Id := requiredNumber(JsonObject, 'id').AsInt;
          Result.UserId := requiredNumber(JsonObject, 'userId').AsInt;
+         Result.Total := requiredNumber(JsonObject, 'discountedTotal').AsDouble;
 
          ProductValue := JsonObject.GetValue('products');
          if not (ProductValue is TJSONArray) then
@@ -233,16 +234,20 @@ begin
             Item.Id := requiredNumber(ProductObject, 'id').AsInt;
             Item.Quantity := requiredNumber(ProductObject, 'quantity').AsInt;
             Item.Price := requiredNumber(ProductObject, 'price').AsDouble;
-            Result.Total := requiredNumber(ProductObject, 'discountedTotal').AsDouble;;
+            Item.Total := requiredNumber(ProductObject, 'discountedTotal').AsDouble;
 
             Result.Products.Add(Item);
          end;
 
       except
-         if Assigned(Result) then
-            FreeAndNil(Result);
+         on E: Exception do
+         begin
+            if Assigned(Result) then
+               FreeAndNil(Result);
 
-         raise;
+            raise Exception.Create(E.Message);
+         end;
+
       end;
    finally
       if Assigned(JsonValue) then

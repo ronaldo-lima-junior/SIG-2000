@@ -160,6 +160,12 @@
         <DCCReference Include="src\application\interfaces\App.Interfaces.OrderRepository.pas"/>
         <DCCReference Include="src\infrastructure\repositories\Infrastructure.Repository.Order.pas"/>
         <DCCReference Include="src\application\entities\App.Entities.Customer.Provider.pas"/>
+        <DCCReference Include="src\client\Client.Form.Orders.pas">
+            <Form>frmOrders</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="src\application\interfaces\App.Interfaces.OrderService.pas"/>
+        <DCCReference Include="src\infrastructure\services\Infrastructure.Service.Order.pas"/>
         <BuildConfiguration Include="Release">
             <Key>Cfg_2</Key>
             <CfgParent>Base</CfgParent>

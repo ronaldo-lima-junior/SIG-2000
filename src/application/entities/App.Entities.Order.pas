@@ -18,6 +18,7 @@ type
       FPrice: Double;
       FTotal: Double;
       FPortalId: Integer;
+      FProductDescription: String;
    public
       property OrderId: Integer read FOrderId write FOrderId;
       property Sequence: Integer read FSequence write FSequence;
@@ -26,6 +27,7 @@ type
       property Price: Double read FPrice write FPrice;
       property Total: Double read FTotal write FTotal;
       property PortalId: Integer read FPortalId write FPortalId;
+      property ProductDescription: String read FProductDescription write FProductDescription;
    end;
 
    TOrder = class
@@ -36,6 +38,7 @@ type
       FDate: TDateTime;
       FTotal: Double;
       FItems: TObjectList<TOrderItem>;
+      FCustomerName: String;
    public
       property Id: Integer read FId write FId;
       property Portalid: Integer read FPortalid write FPortalid;
@@ -43,6 +46,7 @@ type
       property Date: TDateTime read FDate write FDate;
       property Total: Double read FTotal write FTotal;
       property Items: TObjectList<TOrderItem> read FItems write FItems;
+      property CustomerName: String read FCustomerName write FCustomerName;
 
       constructor Create;
       destructor Destroy; override;

@@ -652,7 +652,7 @@ object frmMain: TfrmMain
         0000000000000000000000000000000000000000000000000000000000000000
         0000000000000000000000000000000000000000000000000000}
       Layout = blGlyphTop
-      Visible = False
+      OnClick = SpeedButton1Click
       ExplicitLeft = 0
     end
     object SpeedButton2: TSpeedButton

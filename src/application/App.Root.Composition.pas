@@ -27,7 +27,9 @@ uses
    App.Interfaces.OrderProvider,
    Infrastructure.Providers.DummyJson,
    App.Interfaces.OrderRepository,
-   Infrastructure.Repository.Order;
+   Infrastructure.Repository.Order,
+   App.Interfaces.OrderService,
+   Infrastructure.Service.Order;
 {$ENDREGION}
 
 type
@@ -42,6 +44,7 @@ type
       class function createProductService: IProductService;
       class function createInventoryMovement: IInventoryMovementService;
       class function createOrderIntegrationService: IOrderIntegrationService;
+      class function createOrderService: IOrderService;
    end;
 implementation
 
@@ -85,6 +88,15 @@ begin
       CustomerRepository,
       OrderRepository
    );
+end;
+
+class function TAppCompositionRoot.createOrderService: IOrderService;
+var
+   Repository: IOrderRepository;
+begin
+   Repository := TOrderRepository.Create(FConnection);
+
+   Result := TOrderService.Create(Repository);
 end;
 
 class function TAppCompositionRoot.createProductService: IProductService;

@@ -35,10 +35,10 @@ type
     procedure btnCustomerClick(Sender: TObject);
     procedure btnHistoryClick(Sender: TObject);
     procedure FormCreate(Sender: TObject);
+    procedure SpeedButton1Click(Sender: TObject);
     procedure SpeedButton2Click(Sender: TObject);
   private
     procedure start;
-    function getIniPath: String;
     procedure setStatus(const message: string;  const panel: integer = 2);
   public
     destructor Destroy; override;
@@ -81,14 +81,14 @@ end;
 
 { TfrmMain }
 
-function TfrmMain.getIniPath: String;
-begin
-   Result := ExtractFilePath(ParamStr(0)) + 'app.ini';
-end;
-
 procedure TfrmMain.setStatus(const message: string; const panel: integer);
 begin
    sbFooter.Panels[panel].Text := message;
+end;
+
+procedure TfrmMain.SpeedButton1Click(Sender: TObject);
+begin
+   TFormFactory.OpenOrders;
 end;
 
 procedure TfrmMain.SpeedButton2Click(Sender: TObject);
