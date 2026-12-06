@@ -25,7 +25,7 @@ type
       function getById(const id: Integer): TCustomer;
       function search(const id, portalCode: Integer; const name: string): TObjectList<TCustomer>;
       procedure update(const Customer: TCustomer);
-      function getByPortalId(const Customer: TCustomer): TCustomer;
+      function getByPortalId(const Customer: TCustomer; const portalId: integer = 0): TCustomer;
 
       constructor Create(const connection: IDatabaseConnection);
    end;
@@ -95,11 +95,13 @@ begin
    Result := nil;
 end;
 
-function TCustomerRepository.getByPortalId(const Customer: TCustomer): TCustomer;
+function TCustomerRepository.getByPortalId(const Customer: TCustomer;
+   const portalId: integer): TCustomer;
 const
    SQL_BASE: string = 'select first 1 ID, COD_PORTAL, NOME from CLIENTE where COD_PORTAL = :COD_PORTAL and ID <> :ID';
 var
    Query: TFDQuery;
+   vPortalId, id: Integer;
 begin
    Query := nil;
    Result := nil;
@@ -107,8 +109,16 @@ begin
       try
          Query := NewQuery;
          Query.SQL.Text := SQL_BASE;
-         Query.ParamByName('COD_PORTAL').AsInteger := Customer.PortalId;
-         Query.ParamByName('ID').AsInteger := Customer.Id;
+         vPortalId := portalId;
+         id := 0;
+         if Assigned(Customer) then
+         begin
+            id := Customer.Id;
+            vPortalId := Customer.PortalId;
+         end;
+
+         Query.ParamByName('COD_PORTAL').AsInteger := vPortalId;
+         Query.ParamByName('ID').AsInteger := id;
          Query.Open;
          while not Query.Eof do
          begin

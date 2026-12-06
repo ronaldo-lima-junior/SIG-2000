@@ -25,7 +25,9 @@ uses
    Infrastructure.Repository.Order.Integration,
    Infrastructure.Service.Order.Integration,
    App.Interfaces.OrderProvider,
-   Infrastructure.Providers.DummyJson;
+   Infrastructure.Providers.DummyJson,
+   App.Interfaces.OrderRepository,
+   Infrastructure.Repository.Order;
 {$ENDREGION}
 
 type
@@ -70,13 +72,18 @@ var
    OrderIntegration: IOrderIntegrationRepository;
    ProductRepository: IProductRepository;
    CustomerRepository: ICustomerRepository;
+   OrderRepository: IOrderRepository;
 begin
    OrderIntegration := TOrderIntegrationRepository.Create(FConnection);
+   ProductRepository := TProductRepository.Create(FConnection);
+   CustomerRepository := TCustomerRepository.Create(FConnection);
+   OrderRepository := TOrderRepository.Create(FConnection);
 
    Result := TOrderIntegrationService.Create(OrderIntegration,
       FOrderProvider,
       ProductRepository,
-      CustomerRepository
+      CustomerRepository,
+      OrderRepository
    );
 end;
 

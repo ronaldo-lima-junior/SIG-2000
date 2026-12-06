@@ -65,6 +65,7 @@ begin
          if (Assigned(Query)) and (Query.Connection.InTransaction) then
             Query.Connection.Rollback;
 
+
          raise;
       end;
    finally
@@ -173,7 +174,7 @@ end;
 
 function TOrderIntegrationRepository.getId: integer;
 const
-   SQL_BASE: String = 'select (coalesce(max(ID), 0) + 1) ID from IMPORTACAO_TENTATIVA ';
+   SQL_BASE: String = 'SELECT GEN_ID(GEN_TENTATIVA, 1) AS ID FROM RDB$DATABASE ';
 var
    Query: TFDQuery;
 begin

@@ -467,6 +467,7 @@ object frmOrdersIntegration: TfrmOrdersIntegration
           0000000000000000000000000000000000000000000000000000000000000000
           0000000000000000000000000000000000000000000000000000}
         Layout = blGlyphTop
+        OnClick = btnRetryClick
       end
     end
     object DBGrid1: TDBGrid
@@ -603,6 +604,7 @@ object frmOrdersIntegration: TfrmOrdersIntegration
   object cdsIntegrations: TClientDataSet
     Aggregates = <>
     Params = <>
+    AfterScroll = cdsIntegrationsAfterScroll
     Left = 361
     Top = 191
     object cdsIntegrationsID: TIntegerField
@@ -627,6 +629,9 @@ object frmOrdersIntegration: TfrmOrdersIntegration
     end
     object cdsIntegrationsORIGIN_ID: TIntegerField
       FieldName = 'ORIGIN_ID'
+    end
+    object cdsIntegrationsERROR: TBooleanField
+      FieldName = 'ERROR'
     end
   end
 end

@@ -48,13 +48,17 @@ type
     cdsIntegrationsSTATUS: TStringField;
     cdsIntegrationsMESSAGE: TStringField;
     cdsIntegrationsORIGIN_ID: TIntegerField;
+    cdsIntegrationsERROR: TBooleanField;
     procedure btnIntegrationClick(Sender: TObject);
     procedure btnReloadClick(Sender: TObject);
+    procedure btnRetryClick(Sender: TObject);
+    procedure cdsIntegrationsAfterScroll(DataSet: TDataSet);
     procedure dsIntegrationsDataChange(Sender: TObject; Field: TField);
   private
     FService: IOrderIntegrationService;
 
     procedure search;
+    procedure retry;
   public
     constructor Create(const service: IOrderIntegrationService); reintroduce;
   end;
@@ -73,8 +77,10 @@ begin
 
    if StrToIntDef(edtOrderIntegration.Text, 0) = 0 then
       Exit;
-   
+
    FService.importOrder(StrToIntDef(edtOrderIntegration.Text, 0));
+   TSupport.alert('Processo de importação concluído, consulte o resultado abaixo.');
+   search;
 end;
 
 constructor TfrmOrdersIntegration.Create(const service: IOrderIntegrationService);
@@ -89,10 +95,29 @@ begin
    search;
 end;
 
+procedure TfrmOrdersIntegration.btnRetryClick(Sender: TObject);
+begin
+   if cdsIntegrationsERROR.Value then
+      retry;
+
+end;
+
+procedure TfrmOrdersIntegration.cdsIntegrationsAfterScroll(DataSet: TDataSet);
+begin
+   btnRetry.Enabled := cdsIntegrationsERROR.Value;
+end;
+
 procedure TfrmOrdersIntegration.dsIntegrationsDataChange(Sender: TObject;
     Field: TField);
 begin
    btnRetry.Enabled := not cdsIntegrations.IsEmpty;
+end;
+
+procedure TfrmOrdersIntegration.retry;
+begin
+   FService.importOrder(cdsIntegrationsPORTAL_ID.AsInteger, cdsIntegrationsID.AsInteger);
+   TSupport.alert('Processo de importação concluído, consulte o resultado.');
+   search;
 end;
 
 procedure TfrmOrdersIntegration.search;
@@ -113,6 +138,10 @@ begin
             cdsIntegrationsSTART.AsDateTime := Integration.Start;
             if Integration.&End > 0 then
                cdsIntegrationsEND.AsString := FormatDateTime('dd/mm/yyyy hh:nn', Integration.&End);
+
+            cdsIntegrationsERROR.Value := true;
+            if (Integration.Status in [siInProgress, siImported]) then
+               cdsIntegrationsERROR.Value := false;
 
             case Integration.Status of
                siInProgress: cdsIntegrationsSTATUS.AsString := 'EM ANDAMENTO';

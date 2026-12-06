@@ -16,7 +16,7 @@ type
       function getById(const id: Integer): TOrderIntegration;
       procedure add(Integration: TOrderIntegration);
       procedure update(const Integration: TOrderIntegration);
-      procedure importOrder(const portalId: Integer);
+      procedure importOrder(const portalId: Integer; const originId: integer = 0);
    end;
 
 implementation

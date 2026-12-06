@@ -45,7 +45,10 @@ uses
   App.Entities.Order.Provider in 'src\application\entities\App.Entities.Order.Provider.pas',
   Infrastructure.Providers.DummyJson in 'src\infrastructure\providers\order\Infrastructure.Providers.DummyJson.pas',
   App.Exceptions.OrderProvider in 'src\application\exceptions\App.Exceptions.OrderProvider.pas',
-  App.Exceptions.OrderIntegration in 'src\application\exceptions\App.Exceptions.OrderIntegration.pas';
+  App.Exceptions.OrderIntegration in 'src\application\exceptions\App.Exceptions.OrderIntegration.pas',
+  App.Entities.Order in 'src\application\entities\App.Entities.Order.pas',
+  App.Interfaces.OrderRepository in 'src\application\interfaces\App.Interfaces.OrderRepository.pas',
+  Infrastructure.Repository.Order in 'src\infrastructure\repositories\Infrastructure.Repository.Order.pas';
 
 {$ENDREGION}
 

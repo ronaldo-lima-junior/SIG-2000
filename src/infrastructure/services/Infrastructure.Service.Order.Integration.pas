@@ -15,7 +15,11 @@ uses
    App.Exceptions.OrderProvider,
    App.Exceptions.OrderIntegration,
    App.Interfaces.ProductRepository,
-   App.Interfaces.CustomerRepository;
+   App.Interfaces.CustomerRepository,
+   App.Entities.Customer,
+   App.Entities.Order,
+   App.Interfaces.OrderRepository,
+   App.Entities.Product;
 {$ENDREGION}
 
 type
@@ -24,18 +28,20 @@ type
       FRepository: IOrderIntegrationRepository;
       FProductRepository: IProductRepository;
       FCustomerRepository: ICustomerRepository;
+      FOrderRepository: IOrderRepository;
       FOrderProvider: IOrderProvider;
    public
       constructor Create(const repository: IOrderIntegrationRepository;
          const orderProvider: IOrderProvider;
          const productRepository: IProductRepository;
-         const customerRepository: ICustomerRepository);
+         const customerRepository: ICustomerRepository;
+         const orderRepository: IOrderRepository);
 
       function getAll: TObjectList<TOrderIntegration>;
       function getById(const id: Integer): TOrderIntegration;
       procedure add(Integration: TOrderIntegration);
       procedure update(const Integration: TOrderIntegration);
-      procedure importOrder(const portalId: Integer);
+      procedure importOrder(const portalId: Integer; const originId: integer = 0);
    end;
 
 implementation
@@ -49,13 +55,15 @@ end;
 
 constructor TOrderIntegrationService.Create(const repository: IOrderIntegrationRepository;
    const orderProvider: IOrderProvider; const productRepository: IProductRepository;
-      const customerRepository: ICustomerRepository);
+      const customerRepository: ICustomerRepository;
+         const orderRepository: IOrderRepository);
 begin
    inherited Create;
 
    FRepository := repository;
    FProductRepository := productRepository;
    FCustomerRepository := customerRepository;
+   FOrderRepository := orderRepository;
    FOrderProvider := orderProvider;
 end;
 
@@ -69,10 +77,12 @@ begin
    Result := FRepository.getById(id);
 end;
 
-procedure TOrderIntegrationService.importOrder(const portalId: Integer);
+procedure TOrderIntegrationService.importOrder(const portalId: Integer; const originId: integer);
 var
    OrderProvider: TOrderProvider;
    Integration: TOrderIntegration;
+   customerId: Integer;
+   Order: TOrder;
 
    procedure finalizeAttempt(const Status: TIntegrationStatus; const message: string);
    begin
@@ -81,9 +91,90 @@ var
       Integration.Status := status;
       update(Integration);
    end;
+
+   function checkCustomer(const userId: Integer): integer;
+   var
+      Customer: TCustomer;
+   begin
+      Customer := nil;
+      try
+         try
+            Customer := FCustomerRepository.getByPortalId(nil, userId);
+            if not Assigned(Customer) then
+               raise EOrderIntegrationMissingMasterDataException.CreateFmt('Cliente [%d] não encontrado', [userId]);
+
+            Result := Customer.Id;
+         except
+            raise;
+         end;
+      finally
+         if Assigned(Customer) then
+            FreeAndNil(Customer);
+
+      end;
+   end;
+
+   procedure checkOrder(const portalId: Integer);
+   var
+      Order: TOrder;
+   begin
+      Order := nil;
+      try
+         try
+            Order := FOrderRepository.getByPortalId(portalId);
+            if Assigned(Order) then
+               raise EOrderIntegrationAlreadyImportedException.CreateFmt('Pedido já importado como ID %d', [Order.Id]);
+
+         except
+            raise;
+         end;
+      finally
+         if Assigned(Order) then
+            FreeAndNil(Order);
+
+      end;
+   end;
+
+   procedure checkProducts(const Items: TObjectList<TOrderItem>);
+   var
+      Product: TProduct;
+      Item: TOrderItem;
+   begin
+      Product := nil;
+      try
+         try
+            for Item in Items do
+            begin
+               try
+                  Product := FProductRepository.getByPortalId(nil, Item.PortalId);
+                  if not Assigned(Product) then
+                     raise EOrderIntegrationMissingMasterDataException.CreateFmt('Produto ID %d não cadastrado', [Item.PortalId]);
+
+                  Item.ProductId := Product.Id;
+                  if Product.AvailableQuantity < Item.Quantity then
+                     raise EOrderIntegrationInsufficientStockException.CreateFmt('Produdo %d com saldo indisponível ' + sLineBreak +
+                        'Qtde. solicitada: %d ' + sLineBreak + 'Qtde. disponível: %d ',
+                           [Item.ProductId, Item.Quantity, Product.AvailableQuantity]);
+               finally
+                  if Assigned(Product) then
+                     FreeAndNil(Product);
+
+               end;
+
+            end;
+         except
+            raise;
+         end;
+      finally
+         if Assigned(Product) then
+            FreeAndNil(Product);
+
+      end;
+   end;
 begin
    OrderProvider := nil;
    Integration := nil;
+   Order := nil;
    try
       try
          Integration := TOrderIntegration.Create;
@@ -91,8 +182,19 @@ begin
          Integration.Start := now;
          Integration.Status := siInProgress;
          Integration.Message := 'Importação do pedido em andamento';
+         Integration.OriginId := originId;
          add(Integration);
          OrderProvider := FOrderProvider.getOrder(portalId);
+
+         customerId := checkCustomer(OrderProvider.UserId);
+         checkOrder(OrderProvider.Id);
+
+         Order := OrderProvider.ToEntity(customerId);
+         checkProducts(Order.Items);
+
+         FOrderRepository.add(Order);
+
+         finalizeAttempt(siImported, Format('Pedido importado como ID %d', [Order.Id]));
       except
          on E: EOrderProviderAuthenticationException do
             finalizeAttempt(siAuthenticationFailed, E.Message);
@@ -116,7 +218,7 @@ begin
             finalizeAttempt(siInsufficientStock, E.Message);
 
          on E: Exception do
-            raise;
+            finalizeAttempt(siDatabaseWriteFailed, E.Message);
       end;
    finally
       if Assigned(Integration) then
@@ -124,6 +226,9 @@ begin
 
       if Assigned(OrderProvider) then
          FreeAndNil(OrderProvider);
+
+      if Assigned(Order) then
+         FreeAndNil(Order);
 
    end;
 end;

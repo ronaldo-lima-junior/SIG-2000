@@ -24,7 +24,7 @@ type
       procedure delete(const id: integer);
       procedure add(Product: TProduct);
       procedure update(const Product: TProduct);
-      function getByPortalId(const Product: TProduct): TProduct;
+      function getByPortalId(const Product: TProduct; const portalId: Integer = 0): TProduct;
       function getById(const id: Integer): TProduct;
 
       constructor Create(const connection: IDatabaseConnection);
@@ -141,12 +141,16 @@ begin
    end;
 end;
 
-function TProductRepository.getByPortalId(const Product: TProduct): TProduct;
+function TProductRepository.getByPortalId(const Product: TProduct; const portalId: Integer): TProduct;
 const
-   SQL_BASE: string = 'select first 1 ID, COD_PORTAL, DESCRICAO '+
-                     'from PRODUTO where COD_PORTAL = :COD_PORTAL and ID <> :ID';
+   SQL_BASE: string = 'select A.ID, A.COD_PORTAL, A.DESCRICAO, coalesce(B.QTD_FISICA, 0) QTD_FISICA, '+
+                     'coalesce(B.QTD_RESERVADA, 0) QTD_RESERVADA, coalesce(B.QTD_FISICA, 0) - coalesce(B.QTD_RESERVADA, 0) DISPONIVEL '+
+                     'from PRODUTO A '+
+                     'left join ESTOQUE B on B.PRODUTO_ID = A.ID  '+
+                     'where A.COD_PORTAL = :COD_PORTAL and A.ID <> :ID ';
 var
    Query: TFDQuery;
+   vPortalId, id: Integer;
 begin
    Result := nil;
    Query := nil;
@@ -154,8 +158,16 @@ begin
       try
          Query := NewQuery;
          Query.SQL.Text := SQL_BASE;
-         Query.ParamByName('COD_PORTAL').AsInteger := Product.PortalId;
-         Query.ParamByName('ID').AsInteger := Product.Id;
+         id := 0;
+         vPortalId := portalId;
+         if Assigned(Product) then
+         begin
+            id := Product.Id;
+            vPortalId := Product.PortalId;
+         end;
+
+         Query.ParamByName('COD_PORTAL').AsInteger := vPortalId;
+         Query.ParamByName('ID').AsInteger := Id;
          Query.Open;
          while not Query.Eof do
          begin
@@ -165,6 +177,9 @@ begin
             Result.Id := Query.FieldByName('ID').AsInteger;
             Result.Description := Query.FieldByName('DESCRICAO').AsString;
             Result.PortalId := Query.FieldByName('COD_PORTAL').AsInteger;
+            Result.Quantity := Query.FieldByName('QTD_FISICA').AsInteger;
+            Result.ReservedQuantity := Query.FieldByName('QTD_RESERVADA').AsInteger;
+            Result.AvailableQuantity := Query.FieldByName('DISPONIVEL').AsInteger;
             Query.Next;
          end;
       except

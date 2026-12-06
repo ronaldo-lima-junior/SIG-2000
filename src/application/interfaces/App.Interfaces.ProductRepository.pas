@@ -16,7 +16,7 @@ type
       procedure delete(const id: integer);
       procedure add(Product: TProduct);
       procedure update(const Product: TProduct);
-      function getByPortalId(const Product: TProduct): TProduct;
+      function getByPortalId(const Product: TProduct; const portalId: Integer = 0): TProduct;
       function getById(const id: Integer): TProduct;
    end;
 

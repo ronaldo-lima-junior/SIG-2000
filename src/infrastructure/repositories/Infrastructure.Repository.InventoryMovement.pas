@@ -138,7 +138,7 @@ end;
 
 function TInventoryMovementRepository.getId: Integer;
 const
-   SQL_BASE: String = 'select (coalesce(max(ID), 0) + 1) ID from MOVIMENTO_ESTOQUE';
+   SQL_BASE: String = 'SELECT GEN_ID(GEN_MOVIMENTO, 1) AS ID FROM RDB$DATABASE';
 var
    Query: TFDQuery;
 begin
