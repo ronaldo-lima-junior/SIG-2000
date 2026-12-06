@@ -180,6 +180,7 @@ var
       CustomerProvider: TCustomerProvider;
    begin
       Customer := nil;
+      CustomerProvider := nil;
       try
          try
             CustomerProvider := FOrderProvider.getCustomer(OrderProvider.UserId);
@@ -196,6 +197,9 @@ var
       finally
          if Assigned(Customer) then
             FreeAndNil(Customer);
+
+         if Assigned(CustomerProvider) then
+            FreeAndNil(CustomerProvider);
 
       end;
    end;
